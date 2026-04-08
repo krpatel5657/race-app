@@ -1,0 +1,10 @@
+// dev.xcconfig.example — copy to dev.xcconfig and fill in real values
+// NEVER commit dev.xcconfig, staging.xcconfig, or prod.xcconfig
+
+SUPABASE_URL = http://localhost:54321
+SUPABASE_ANON_KEY = YOUR_LOCAL_ANON_KEY_HERE
+GOOGLE_CLIENT_ID = YOUR_CLIENT_ID.apps.googleusercontent.com
+GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.YOUR_CLIENT_ID
+SENTRY_DSN = https://YOUR_KEY@YOUR_ORG.ingest.sentry.io/YOUR_PROJECT_ID
+POSTHOG_API_KEY = phc_YOUR_KEY_HERE
+POSTHOG_HOST = https://app.posthog.com
