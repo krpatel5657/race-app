@@ -1,0 +1,31 @@
+# Xcode
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+derived_data/
+build/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Environment configs (never commit real values)
+configuration/dev.xcconfig
+configuration/staging.xcconfig
+configuration/prod.xcconfig
+.env.local
+.env.*.local
+google_service_info.plist
+
+# Supabase local state
+supabase/.branches
+supabase/.temp
+
+# Swift Package Manager
+.build/
+.swiftpm/
+*.resolved
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride

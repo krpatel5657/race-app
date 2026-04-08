@@ -1,0 +1,64 @@
+name: CI — Build, Test, and Distribute
+
+# Triggers:
+# 1. PR build + test gate on any branch → main
+# 2. TestFlight distribution on merge to main
+
+on:
+  pullRequest:
+    branches: [main]
+  push:
+    branches: [main]
+
+environment:
+  # All secrets injected by Xcode Cloud — never commit values
+  xcode: "15.2"
+  macos: "14"
+
+jobs:
+  build_and_test:
+    name: Build and Unit Test
+    steps:
+      - name: Resolve SPM dependencies
+        script: |
+          xcodebuild -resolvePackageDependencies \
+            -scheme RacePrep \
+            -clonedSourcePackagesDirPath "$CI_DERIVED_DATA_PATH/SourcePackages"
+
+      - name: Run unit tests
+        script: |
+          xcodebuild test \
+            -scheme RacePrep \
+            -destination "platform=iOS Simulator,name=iPhone 15,OS=17.4" \
+            -clonedSourcePackagesDirPath "$CI_DERIVED_DATA_PATH/SourcePackages" \
+            -resultBundlePath "$CI_RESULT_BUNDLE_PATH" \
+            | xcbeautify
+
+      - name: Run shared package tests
+        script: |
+          cd race_prep_shared
+          swift test
+
+  testflight:
+    name: Distribute to TestFlight
+    # Only runs on merge to main — not on PRs
+    condition: "$CI_BRANCH == 'main' && $CI_XCODEBUILD_ACTION == 'build'"
+    steps:
+      - name: Archive
+        script: |
+          xcodebuild archive \
+            -scheme RacePrep \
+            -archivePath "$CI_ARCHIVE_PATH/RacePrep.xcarchive" \
+            -allowProvisioningUpdates
+
+      - name: Upload to TestFlight
+        script: |
+          xcodebuild -exportArchive \
+            -archivePath "$CI_ARCHIVE_PATH/RacePrep.xcarchive" \
+            -exportPath "$CI_DERIVED_DATA_PATH/export" \
+            -exportOptionsPlist configuration/ExportOptions.plist
+
+# Environment variables required in Xcode Cloud (set in cloud dashboard, not here):
+# SUPABASE_URL, SUPABASE_ANON_KEY, GOOGLE_CLIENT_ID, SENTRY_DSN,
+# POSTHOG_API_KEY, POSTHOG_HOST
+# ANTHROPIC_API_KEY lives only in Supabase Edge Function secrets — never here.
